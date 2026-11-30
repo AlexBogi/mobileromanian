@@ -3520,10 +3520,87 @@
     #dtop .sub {
       font-size: 15px;
     }
-    /* 
-       TELEFON doar pe ecrane sub 600px.
-       body.ingame = joc e deschis (pus de showGameWindow, scos de showHub)
-        */
+    /* secțiunile de pe pagina principală (se deschid / se închid) */
+    .sec-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      background: none;
+      border: 0;
+      border-bottom: 2px dashed var(--border-color);
+      border-radius: 0;
+      padding: 0 0 4px;
+    }
+    .sec-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .sec-list {
+      display: none;
+      font: 13px/1.3 var(--font-text);
+      opacity: 0.75;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sec-btn:not(.open) .sec-list {
+      display: block;
+    }
+    .sec-n {
+      flex-shrink: 0;
+      font-size: 16px;
+      opacity: 0.8;
+    }
+    .sec-arrow {
+      flex-shrink: 0;
+      font-size: 14px;
+      transition: transform 0.2s;
+    }
+    .sec-btn.open .sec-arrow {
+      transform: rotate(180deg);
+    }
+    .sec-games {
+      display: none;
+    }
+    .sec-games.open {
+      display: contents;
+    }
+
+    /* meniul pliat din jocuri (doar pe telefon îl folosim) */
+    .fold-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 8px;
+      text-align: left;
+    }
+    .fold-label {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fold-label small {
+      font-weight: normal;
+      opacity: 0.75;
+    }
+    .fold-list:not(.open) {
+      display: none;
+    }
+
+    /* =====================================================================
+       TELEFON (ecrane înguste, ex. Galaxy S10 = 360px)
+       Totul de aici se aplică doar pe ecrane sub 600px.
+       body.ingame = un joc e deschis (pus de showGameWindow, scos de showHub)
+       ===================================================================== */
     @media (max-width: 600px) {
       body {
         padding-left: max(8px, env(safe-area-inset-left, 0px));
@@ -3533,6 +3610,7 @@
         padding-block: 8px 110px;
       }
 
+      /* antetul: mai mic, ca să rămână loc pentru joc */
       .banner {
         padding: 8px 10px;
         gap: 8px;
@@ -3551,7 +3629,7 @@
       .sub {
         font-size: 15px;
       }
-      
+      /* butoanele de sus se întind frumos pe 1–2 rânduri (mai sunt și teme cumpărate) */
       .banner .bar {
         gap: 6px;
         width: 100%;
@@ -3576,7 +3654,7 @@
         margin: 6px 0;
       }
 
-      
+      /* când joci: ascundem textul care curge și subtitlul */
       body.ingame .mq,
       body.ingame .sub {
         display: none;
@@ -3588,7 +3666,7 @@
         margin-bottom: 8px;
       }
 
-     
+      /* ferestre: mai puțin spațiu gol pe margini */
       .hub {
         gap: 12px;
       }
@@ -3603,7 +3681,16 @@
         padding: 5px 6px;
       }
 
-      
+      /* pe telefon, titlurile secțiunilor arată ca niște bare mari, ușor de atins */
+      .sec-btn {
+        margin-top: 4px;
+        padding: 10px 12px;
+        border: 2px solid var(--border-color);
+        border-radius: 4px;
+        background: linear-gradient(180deg, var(--glass-strong), var(--cell-color-dark));
+      }
+
+      /* butoane: destul de mari pentru deget */
       .btn {
         min-height: 40px;
         padding: 8px 12px;
@@ -3612,7 +3699,7 @@
         gap: 6px;
         margin-bottom: 10px;
       }
-     
+      /* listele de teme / seturi din jocuri: butoane puțin mai mici */
       .game .bar .btn {
         padding: 7px 10px;
         font-size: 13px;
@@ -3623,7 +3710,7 @@
         padding: 6px 10px;
       }
 
-    
+      /* căutare de cuvinte */
       .grid {
         gap: 1px;
       }
@@ -3635,7 +3722,7 @@
         grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
       }
 
-     
+      /* bingo */
       .bingo {
         gap: 4px;
       }
@@ -3645,7 +3732,7 @@
         padding: 2px;
       }
 
-      
+      /* variante de răspuns, cutii, propoziții */
       .opt {
         font-size: 17px;
         padding: 12px;
@@ -3658,13 +3745,13 @@
         font-size: 20px;
       }
 
-      
+      /* magazin: 2 stickere pe rând */
       .shop {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
       }
 
-      
+      /* dicționar */
       #dictov {
         padding: 6px;
       }
@@ -3677,7 +3764,7 @@
         gap: 6px;
       }
 
-      
+      /* subsol */
       .foot {
         margin-top: 18px;
         gap: 8px;
@@ -3688,7 +3775,7 @@
         bottom: 10px;
       }
 
-      
+      /* câmpurile de scris: 16px ca să nu facă zoom telefonul */
       input,
       textarea,
       select {
@@ -3696,7 +3783,7 @@
       }
     }
 
-    
+    /* pe ecrane tactile, „hover” rămâne lipit după atingere — îl oprim la carduri */
     @media (hover: none) {
       .tile:hover .win {
         transform: none;
@@ -7131,25 +7218,72 @@
     ];
 
 
+    // Secțiunile de pe pagina principală. start = primul joc din secțiune (indexul în GAMES).
+    const HUB_SECTIONS = [
+      { name: "Vocabular", start: 0 },
+      { name: "Gramatică", start: 9 },
+      { name: "Evadare", start: 15 },
+    ];
+
+    // Ce secțiuni sunt deschise (salvat în rj_hub_open).
+    // Prima dată: pe telefon toate sunt închise, pe calculator toate sunt deschise.
+    function loadOpenSections() {
+      try {
+        return JSON.parse(loadValue("rj_hub_open")) || {};
+      } catch (error) {
+        return {};
+      }
+    }
+    function isSectionOpen(name) {
+      let saved = loadOpenSections();
+      if (saved[name] !== undefined) {
+        return saved[name];
+      }
+      return !window.matchMedia("(max-width: 600px)").matches;
+    }
+    function setSectionOpen(name, isOpen) {
+      let saved = loadOpenSections();
+      saved[name] = isOpen;
+      saveValue("rj_hub_open", JSON.stringify(saved));
+    }
+
     function showHub() {
       document.body.classList.remove("ingame");
       let html = '<div class="hub">';
-      for (let i = 0; i < GAMES.length; i++) {
-        let game = GAMES[i];
-        if (i === 0) {
-          html += '<div class="sec">Vocabular</div>';
+      HUB_SECTIONS.forEach(function (section, s) {
+        let end = s + 1 < HUB_SECTIONS.length ? HUB_SECTIONS[s + 1].start : GAMES.length;
+        let open = isSectionOpen(section.name);
+        let titles = [];
+        let tilesHtml = "";
+        for (let i = section.start; i < end; i++) {
+          let game = GAMES[i];
+          titles.push(game.title);
+          let content = `<h3>${game.title}</h3><p>${game.description}</p><span class="chip">${game.chip}</span>`;
+          tilesHtml += `<button class="tile" data-g="${game.id}" type="button">${makeWindow("joc" + (i + 1) + ".exe", content)}</button>`;
         }
-        if (i === 9) {
-          html += '<div class="sec">Gramatică</div>';
-        }
-        if (i === 15) {
-          html += '<div class="sec">Evadare</div>';
-        }
-        let content = `<h3>${game.title}</h3><p>${game.description}</p><span class="chip">${game.chip}</span>`;
-        html += `<button class="tile" data-g="${game.id}" type="button">${makeWindow("joc" + (i + 1) + ".exe", content)}</button>`;
-      }
+        let count = end - section.start;
+        // titlul secțiunii = un buton care deschide / închide lista de jocuri
+        html +=
+          `<button class="sec sec-btn${open ? " open" : ""}" type="button" data-sec="${section.name}" aria-expanded="${open}">` +
+          `<span class="sec-main"><span class="sec-name">${section.name}</span>` +
+          `<small class="sec-list">${escapeHtml(titles.join(" · "))}</small></span>` +
+          `<span class="sec-n">${count} ${count === 1 ? "joc" : "jocuri"}</span>` +
+          `<span class="sec-arrow">&#9660;</span></button>` +
+          `<div class="sec-games${open ? " open" : ""}">${tilesHtml}</div>`;
+      });
       html += "</div>";
       view.innerHTML = html;
+
+      view.querySelectorAll(".sec-btn").forEach(function (head) {
+        head.onclick = function () {
+          let games = head.nextElementSibling;
+          let open = !head.classList.contains("open");
+          head.classList.toggle("open", open);
+          games.classList.toggle("open", open);
+          head.setAttribute("aria-expanded", open);
+          setSectionOpen(head.getAttribute("data-sec"), open);
+        };
+      });
 
       let tiles = view.querySelectorAll(".tile");
       tiles.forEach(function (tile) {
@@ -7205,6 +7339,65 @@
       document.querySelector("#back").onclick = showHub;
     }
 
+    // =====================================================================
+    //  PE TELEFON: listele lungi de teme / seturi din jocuri devin un meniu
+    //  care se deschide (drop-down). Se aplică doar la butoanele marcate
+    //  „tabbtn” (făcute cu makeTabButton), deci butoanele de răspuns nu se ascund.
+    // =====================================================================
+    function foldLongLists() {
+      if (!window.matchMedia("(max-width: 600px)").matches) {
+        return;
+      }
+      view.querySelectorAll(".game .bar").forEach(function (bar) {
+        if (bar.dataset.folded) {
+          return;
+        }
+        if (bar.querySelectorAll(".tabbtn").length < 5) {
+          return;
+        }
+        bar.dataset.folded = "1";
+        bar.classList.add("fold-list");
+
+        let toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "btn fold-toggle";
+        bar.parentNode.insertBefore(toggle, bar);
+
+        function refresh() {
+          let active = bar.querySelector(".tabbtn.g");
+          let label = active ? active.textContent : "Alege o temă";
+          let open = bar.classList.contains("open");
+          toggle.innerHTML =
+            '<span class="fold-label"><small>' + (open ? "alege:" : "tema:") + "</small> " + escapeHtml(label) + "</span>" +
+            '<span class="fold-arrow">' + (open ? "&#9650;" : "&#9660;") + "</span>";
+        }
+        toggle.onclick = function () {
+          bar.classList.toggle("open");
+          refresh();
+        };
+        // după ce alegi o temă, meniul se închide singur
+        bar.addEventListener("click", function (event) {
+          if (event.target.closest(".tabbtn")) {
+            bar.classList.remove("open");
+          }
+          refresh();
+        });
+        refresh();
+      });
+    }
+    // jocurile își desenează meniurile după showGameWindow, așa că urmărim #view
+    let foldPending = false;
+    new MutationObserver(function () {
+      if (foldPending) {
+        return;
+      }
+      foldPending = true;
+      requestAnimationFrame(function () {
+        foldPending = false;
+        foldLongLists();
+      });
+    }).observe(view, { childList: true, subtree: true });
+
     function makeTabButton(text, isSelected, whenClicked) {
       let button = document.createElement("button");
       button.type = "button";
@@ -7214,6 +7407,7 @@
         button.className = "btn";
       }
       button.textContent = text;
+      button.classList.add("tabbtn"); // e buton de meniu (temă / set), nu răspuns
       button.onclick = whenClicked;
       return button;
     }
@@ -7231,6 +7425,7 @@
         button.className = "btn";
         button.type = "button";
         button.textContent = TOPICS[key].name;
+        button.classList.add("tabbtn");
         button.dataset.k = key;
         button.onclick = function () {
           startWordSearchTopic(key);
@@ -8748,12 +8943,23 @@
         } else {
           button.textContent = GRAMMAR[key].name;
         }
+        button.classList.add("tabbtn");
+        button.dataset.k = key;
         button.onclick = function () {
+          markGrammarTopic(key);
           runTopic(key);
         };
         document.querySelector("#gt").appendChild(button);
       });
 
+      // tema aleasă e verde (ca la celelalte jocuri)
+      function markGrammarTopic(chosenKey) {
+        document.querySelectorAll("#gt .btn").forEach(function (other) {
+          other.classList.toggle("g", other.dataset.k === chosenKey);
+        });
+      }
+
+      markGrammarTopic("timp");
       runTopic("timp");
     }
 
