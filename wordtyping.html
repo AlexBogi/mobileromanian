@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RoQuest</title>
+  <style>
+    
+    :root {
+      --aero-blue-top: rgba(185, 225, 250, 0.75);
+      --aero-blue-bottom: rgba(110, 180, 235, 0.6);
+      --aero-glass-border: rgba(255, 255, 255, 0.95);
+      --aero-glow: rgba(255, 255, 255, 0.8);
+      --text-dark: #002b49;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    
+    body {
+      background: 
+        radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.7) 0%, transparent 40%),
+        linear-gradient(180deg, #3db3f7 0%, #72d6ff 45%, #aae5a3 75%, #46af39 100%);
+      background-attachment: fixed;
+      color: var(--text-dark);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: 
+        radial-gradient(circle at 15% 15%, rgba(255, 255, 255, 0.8) 0%, transparent 18%),
+        radial-gradient(circle at 85% 25%, rgba(255, 255, 255, 0.5) 0%, transparent 22%),
+        radial-gradient(circle at 35% 80%, rgba(255, 255, 255, 0.6) 0%, transparent 25%);
+      pointer-events: none;
+    }
+
+    #damage-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(255, 40, 80, 0.35);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease-out;
+      z-index: 100;
+    }
+
+    
+    .game-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 860px;
+      background: linear-gradient(180deg, rgba(230, 245, 255, 0.65) 0%, rgba(175, 215, 245, 0.45) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid var(--aero-glass-border);
+      border-radius: 12px;
+      box-shadow: 
+        0 20px 50px rgba(0, 40, 70, 0.4),
+        inset 0 1px 2px rgba(255, 255, 255, 1),
+        inset 0 -1px 3px rgba(0, 0, 0, 0.15);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    
+    .header-bar {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(200, 230, 255, 0.5) 45%, rgba(150, 205, 245, 0.3) 50%, rgba(180, 225, 255, 0.6) 100%);
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.8);
+      position: relative;
+    }
+
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #003a63;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    
+    .win-controls {
+      display: flex;
+      gap: 4px;
+      margin-left: 10px;
+    }
+
+    .win-btn {
+      width: 22px;
+      height: 18px;
+      border-radius: 3px;
+      border: 1px solid rgba(255,255,255,0.9);
+      background: linear-gradient(180deg, rgba(255,255,255,0.8) 0%, rgba(200,220,240,0.5) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #003355;
+      box-shadow: inset 0 1px 0 #fff;
+    }
+
+    .win-btn.close {
+      background: linear-gradient(180deg, #ff9999 0%, #cc3333 100%);
+      color: white;
+      border-color: #ffcccc;
+    }
+
+    .player-stats {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    
+    .stat-box {
+      background: linear-gradient(180deg, #ffffff 0%, #e1f3ff 50%, #b8e2ff 100%);
+      padding: 4px 12px;
+      border-radius: 14px;
+      border: 1px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 50, 100, 0.15), inset 0 1px 1px #fff;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #00406c;
+    }
+
+    .stat-value { color: #009933; }
+
+    
+    .xp-bar-container {
+      width: 100%;
+      height: 12px;
+      background: rgba(0, 30, 60, 0.2);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+      position: relative;
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(180deg, #c2f975 0%, #60d832 50%, #2fa309 100%);
+      box-shadow: 0 0 8px rgba(96, 216, 50, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+      transition: width 0.4s ease;
+    }
+
+    .viewport {
+      padding: 20px 25px 25px;
+      min-height: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .mode-selector {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    
+    .btn {
+      background: linear-gradient(180deg, #ffffff 0%, #e2f2ff 45%, #9ed5ff 50%, #6cc0ff 100%);
+      color: #00365d;
+      border: 1px solid #ffffff;
+      padding: 8px 22px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+      outline: none;
+      box-shadow: 
+        0 4px 10px rgba(0, 50, 100, 0.2),
+        inset 0 1px 2px #ffffff,
+        inset 0 -1px 2px rgba(0, 0, 0, 0.2);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      background: linear-gradient(180deg, #ffffff 0%, #ebf5ff 45%, #b5e0ff 50%, #80caff 100%);
+      box-shadow: 0 6px 14px rgba(0, 50, 100, 0.3), inset 0 1px 2px #fff;
+    }
+
+    .btn.active {
+      background: linear-gradient(180deg, #81e639 0%, #48be0e 45%, #2a9400 50%, #3bb309 100%);
+      color: #ffffff;
+      border-color: #b1f580;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    .battle-hud {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    
+    .hud-card {
+      flex: 1;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, rgba(225, 242, 255, 0.5) 100%);
+      border: 1.5px solid #ffffff;
+      border-radius: 16px;
+      padding: 10px 16px;
+      box-shadow: 0 6px 16px rgba(0, 40, 80, 0.12), inset 0 1px 2px #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hud-header {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #00365d;
+      margin-bottom: 5px;
+      text-shadow: 0 1px 0 #fff;
+    }
+
+    .bar-outer {
+      width: 100%;
+      height: 14px;
+      background: rgba(0, 20, 40, 0.2);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    .player-hp-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(180deg, #a3f789 0%, #46cf21 50%, #1f9e02 100%);
+      transition: width 0.3s ease;
+    }
+
+    .boss-hp-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(180deg, #ff99aa 0%, #ff3355 50%, #cc0022 100%);
+      transition: width 0.3s ease;
+    }
+
+    .hp-text {
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-top: 3px;
+      color: #004b7a;
+    }
+
+    .boss-stage {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .boss-avatar {
+      font-size: 4rem;
+      filter: drop-shadow(0 6px 10px rgba(0,40,80,0.25));
+      animation: aeroFloat 3.5s ease-in-out infinite;
+    }
+
+    @keyframes aeroFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .prompt-box {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #00365d;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.9);
+      text-align: center;
+    }
+
+    .target-word {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #002240;
+      text-shadow: 0 2px 4px rgba(255, 255, 255, 1);
+      margin-bottom: 5px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    
+    .game-input {
+      flex: 1;
+      padding: 10px 16px;
+      border-radius: 20px;
+      border: 2px solid #ffffff;
+      background: rgba(255, 255, 255, 0.92);
+      color: #002240;
+      font-size: 1.1rem;
+      font-weight: 800;
+      outline: none;
+      text-align: center;
+      box-shadow: inset 0 2px 4px rgba(0,30,60,0.15), 0 4px 8px rgba(0,0,0,0.08);
+    }
+
+    .game-input:focus {
+      background: #ffffff;
+      border-color: #6cc0ff;
+      box-shadow: 0 0 12px rgba(108, 192, 255, 0.8), inset 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .char-picker {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .char-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%);
+      color: #005588;
+      border: 1px solid #ffffff;
+      padding: 5px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1), inset 0 1px 1px #fff;
+    }
+
+    .char-btn:hover {
+      background: #38bdf8;
+      color: #ffffff;
+    }
+
+    
+    .catcher-stage {
+      width: 100%;
+      height: 700px;
+      border: 2px solid #ffffff;
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(230, 245, 255, 0.5) 0%, rgba(180, 225, 255, 0.3) 100%);
+      box-shadow: inset 0 3px 8px rgba(0, 30, 60, 0.1);
+    }
+
+    .falling-item {
+      position: absolute;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(215, 240, 255, 0.9) 100%);
+      border: 2px solid #ffffff;
+      color: #003a63;
+      padding: 8px 18px;
+      border-radius: 24px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 6px 14px rgba(0, 40, 80, 0.15), inset 0 1px 2px #ffffff;
+      transition: transform 0.1s;
+    }
+
+    .falling-item:hover {
+      transform: scale(1.08);
+      background: linear-gradient(180deg, #ffffff 0%, #6cc0ff 100%);
+      color: #ffffff;
+    }
+
+    .catcher-target {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(220,240,255,0.9) 100%);
+      padding: 6px 20px;
+      border-radius: 20px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(0,40,80,0.12);
+      font-weight: 800;
+      font-size: 1rem;
+      color: #00365d;
+      z-index: 10;
+    }
+
+    .feedback {
+      position: absolute;
+      font-weight: 900;
+      font-size: 1.3rem;
+      pointer-events: none;
+      text-shadow: 0 2px 4px rgba(255,255,255,0.9);
+      animation: aeroPop 0.8s ease-out forwards;
+      z-index: 50;
+    }
+
+    @keyframes aeroPop {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      50% { transform: translateY(-20px) scale(1.1); }
+      100% { opacity: 0; transform: translateY(-40px) scale(1); }
+    }
+
+    .correct { color: #15803d; }
+    .wrong { color: #dc2626; }
+
+    
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 20, 40, 0.5);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 200;
+    }
+
+    .modal-card {
+      background: linear-gradient(180deg, #ffffff 0%, #e1f3ff 100%);
+      border: 2px solid #ffffff;
+      border-radius: 18px;
+      padding: 24px;
+      width: 90%;
+      max-width: 380px;
+      text-align: center;
+      box-shadow: 0 15px 40px rgba(0,30,60,0.4);
+    }
+
+    .modal-card h2 {
+      font-size: 1.8rem;
+      color: #00365d;
+      margin-bottom: 8px;
+    }
+
+    .modal-card p {
+      font-size: 1rem;
+      margin-bottom: 18px;
+      color: #005588;
+      font-weight: 600;
+    }
+
+    .hidden { display: none !important; }
+
+    /* legăturile spre celelalte pagini */
+    .page-links {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .small-link {
+      text-decoration: none;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+    }
+
+    /* ===== TELEFON (ecrane sub 600px, ex. Galaxy S10) ===== */
+    @media (max-width: 600px) {
+      body {
+        padding: 8px;
+        align-items: flex-start;
+      }
+      .header-bar {
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 8px 10px;
+      }
+      .win-controls {
+        display: none;
+      }
+      .player-stats {
+        gap: 5px;
+      }
+      .stat-box {
+        padding: 3px 9px;
+        font-size: 0.75rem;
+        white-space: nowrap;
+      }
+      .viewport {
+        padding: 12px 10px 16px;
+        min-height: 0;
+      }
+      .mode-selector {
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .mode-selector .btn {
+        padding: 8px 16px;
+      }
+      .battle-hud {
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .hud-card {
+        padding: 8px 10px;
+      }
+      .target-word {
+        font-size: 1.8rem;
+        text-align: center;
+        overflow-wrap: anywhere;
+      }
+      .input-group {
+        gap: 6px;
+      }
+      .game-input {
+        min-width: 0;
+        font-size: 16px;
+      }
+      .input-group .btn {
+        padding: 8px 14px;
+        flex-shrink: 0;
+      }
+      .char-btn {
+        padding: 8px 14px;
+        font-size: 1.05rem;
+      }
+      .catcher-stage {
+        height: calc(100vh - 300px);
+        min-height: 360px;
+      }
+      .catcher-target {
+        width: 90%;
+        text-align: center;
+        padding: 6px 12px;
+      }
+      .falling-item {
+        max-width: 31%;
+        padding: 8px 10px;
+        text-align: center;
+        overflow-wrap: anywhere;
+        font-size: 0.9rem;
+      }
+    }
+
+    @media (hover: none) {
+      .btn:hover,
+      .falling-item:hover {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="damage-overlay"></div>
+
+  <div id="game-over-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h2>💔 Defeated!</h2>
+      <p>You ran out of HP! Try again to master Romanian and shock the locals.</p>
+      <button class="btn" onclick="resetGame()">Try Again</button>
+    </div>
+  </div>
+
+  <div class="game-container">
+    <div class="header-bar">
+      <div class="brand">
+        <span>🍃</span> RoQuest
+      </div>
+      <div style="display: flex; align-items: center;">
+        <div class="player-stats">
+          <div class="stat-box">Level <span id="level-display" class="stat-value">1</span></div>
+          <div class="stat-box">XP <span id="xp-display" class="stat-value">0 / 100</span></div>
+          <div class="stat-box">Streak <span id="streak-display" class="stat-value">0</span></div>
+        </div>
+        <div class="win-controls">
+          <div class="win-btn">-</div>
+          <div class="win-btn">□</div>
+          <div class="win-btn close">✕</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="xp-bar-container">
+      <div class="xp-bar-fill" id="xp-fill"></div>
+    </div>
+
+    <div class="viewport">
+      <!-- legături spre celelalte pagini din același repo -->
+      <div class="page-links">
+        <a class="btn small-link" href="morning.html">&#9664; Runda zilnică</a>
+        <a class="btn small-link" href="gamesies.html">Toate jocurile</a>
+      </div>
+
+      <div class="mode-selector">
+        <button class="btn active" id="mode-boss-btn" onclick="switchMode('boss')">Boss Arena</button>
+        <button class="btn" id="mode-catcher-btn" onclick="switchMode('catcher')">Word Catcher</button>
+      </div>
+
+      <div class="battle-hud">
+        <div class="hud-card">
+          <div class="hud-header">🛡️ Player HP</div>
+          <div class="bar-outer">
+            <div class="player-hp-fill" id="player-hp-fill"></div>
+          </div>
+          <div class="hp-text" id="player-hp-text">100 / 100 HP</div>
+        </div>
+
+        <div class="hud-card" id="boss-hud-card">
+          <div class="hud-header" id="boss-name">Tiffairy</div>
+          <div class="bar-outer">
+            <div class="boss-hp-fill" id="boss-hp-fill"></div>
+          </div>
+          <div class="hp-text" id="boss-hp-text">100 / 100 HP</div>
+        </div>
+      </div>
+
+      <div id="boss-game" class="boss-stage">
+        <span class="boss-avatar" id="boss-avatar">🧚‍♂️</span>
+
+        <div class="prompt-box" id="boss-prompt-label">Translate this word to Romanian:</div>
+        <div class="target-word" id="boss-prompt">Apple</div>
+
+        <div class="input-group">
+          <input type="text" id="boss-input" class="game-input" placeholder="Type answer..." autocomplete="off">
+          <button class="btn" onclick="checkBossAnswer()">Attack!</button>
+        </div>
+
+        <div class="char-picker">
+          <button class="char-btn" onclick="addChar('ă')">ă</button>
+          <button class="char-btn" onclick="addChar('â')">â</button>
+          <button class="char-btn" onclick="addChar('î')">î</button>
+          <button class="char-btn" onclick="addChar('ș')">ș</button>
+          <button class="char-btn" onclick="addChar('ț')">ț</button>
+        </div>
+      </div>
+
+      <div id="catcher-game" class="boss-stage hidden">
+        <div class="catcher-stage" id="catcher-area">
+          <div class="catcher-target">
+            Find Romanian for: <span id="catcher-prompt" style="color: #008822;">Target</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const vocabularyDatabase = {
+      easy: [
+        { english: "mother", romanian: "mamă" },
+        { english: "father", romanian: "tată" },
+        { english: "brother", romanian: "frate" },
+        { english: "sister", romanian: "soră" },
+        { english: "child", romanian: "copil" },
+        { english: "weather", romanian: "vreme" },
+        { english: "sun", romanian: "soare" },
+        { english: "rain", romanian: "ploaie" },
+        { english: "snow", romanian: "zăpadă" },
+        { english: "summer", romanian: "vară" },
+        { english: "winter", romanian: "iarnă" },
+        { english: "sky", romanian: "cer" },
+        { english: "bread", romanian: "pâine" },
+        { english: "milk", romanian: "lapte" },
+        { english: "apple", romanian: "măr" },
+        { english: "meat", romanian: "carne" },
+        { english: "water", romanian: "apă" },
+        { english: "egg", romanian: "ou" },
+        { english: "vegetables", romanian: "legume" },
+        { english: "coffee", romanian: "cafea" },
+        { english: "tea", romanian: "ceai" },
+        { english: "juice", romanian: "suc" },
+        { english: "soup", romanian: "supă" },
+        { english: "tomato", romanian: "roșie" },
+        { english: "potato", romanian: "cartof" },
+        { english: "banana", romanian: "banană" },
+        { english: "orange (fruit)", romanian: "portocală" },
+        { english: "door", romanian: "ușă" },
+        { english: "window", romanian: "fereastră" },
+        { english: "chair", romanian: "scaun" },
+        { english: "bed", romanian: "pat" },
+        { english: "kitchen", romanian: "bucătărie" },
+        { english: "bathroom", romanian: "baie" },
+        { english: "bedroom", romanian: "dormitor" },
+        { english: "fridge", romanian: "frigider" },
+        { english: "house", romanian: "casă" },
+        { english: "book", romanian: "carte" },
+        { english: "key", romanian: "cheie" },
+        { english: "train", romanian: "tren" },
+        { english: "flower", romanian: "floare" },
+        { english: "dog", romanian: "câine" },
+        { english: "cat", romanian: "pisică" },
+        { english: "girl", romanian: "fată" },
+        { english: "boy", romanian: "băiat" },
+        { english: "money", romanian: "bani" },
+        { english: "market", romanian: "piață" },
+        { english: "breakfast", romanian: "mic dejun" },
+        { english: "lunch", romanian: "prânz" },
+        { english: "dinner", romanian: "cină" },
+        { english: "morning", romanian: "dimineață" },
+        { english: "evening", romanian: "seară" },
+        { english: "night", romanian: "noapte" },
+        { english: "autumn", romanian: "toamnă" },
+        { english: "one (counting)", romanian: "unu" },
+        { english: "two (masculine)", romanian: "doi" },
+        { english: "three", romanian: "trei" },
+        { english: "four", romanian: "patru" },
+        { english: "five", romanian: "cinci" },
+        { english: "six", romanian: "șase" },
+        { english: "seven", romanian: "șapte" },
+        { english: "eight", romanian: "opt" },
+        { english: "nine", romanian: "nouă" },
+        { english: "ten", romanian: "zece" },
+        { english: "red", romanian: "roșu" },
+        { english: "black", romanian: "negru" },
+        { english: "white", romanian: "alb" },
+        { english: "yellow", romanian: "galben" },
+        { english: "blue", romanian: "albastru" },
+        { english: "green", romanian: "verde" },
+        // --- cuvinte din celelalte jocuri (Jocuri pentru Română, camere de evadare) ---
+        { english: "Monday", romanian: "luni" },
+        { english: "Tuesday", romanian: "marți" },
+        { english: "Wednesday", romanian: "miercuri" },
+        { english: "Thursday", romanian: "joi" },
+        { english: "Friday", romanian: "vineri" },
+        { english: "Saturday", romanian: "sâmbătă" },
+        { english: "Sunday", romanian: "duminică" },
+        { english: "January", romanian: "ianuarie" },
+        { english: "February", romanian: "februarie" },
+        { english: "March", romanian: "martie" },
+        { english: "April", romanian: "aprilie" },
+        { english: "May (month)", romanian: "mai" },
+        { english: "June", romanian: "iunie" },
+        { english: "July", romanian: "iulie" },
+        { english: "August", romanian: "august" },
+        { english: "September", romanian: "septembrie" },
+        { english: "October", romanian: "octombrie" },
+        { english: "November", romanian: "noiembrie" },
+        { english: "December", romanian: "decembrie" },
+        { english: "today", romanian: "azi" },
+        { english: "minute", romanian: "minut" },
+        { english: "hour", romanian: "oră" },
+        { english: "clouds", romanian: "nori" },
+        { english: "the cold (weather)", romanian: "frig" },
+        { english: "lamp", romanian: "lampă" },
+        { english: "TV", romanian: "televizor" },
+        { english: "couch", romanian: "canapea" },
+        { english: "balcony", romanian: "balcon" },
+        { english: "neighbour", romanian: "vecin" },
+        { english: "family", romanian: "familie" },
+        { english: "wolf", romanian: "lup" },
+        { english: "fox", romanian: "vulpe" },
+        { english: "giraffe", romanian: "girafă" },
+        { english: "plant", romanian: "plantă" },
+        { english: "moon", romanian: "lună" },
+        { english: "grape", romanian: "strugure" },
+        { english: "skirt", romanian: "fustă" },
+        { english: "hat", romanian: "căciulă" },
+        { english: "hand", romanian: "mână" },
+        { english: "face", romanian: "față" },
+        { english: "garden", romanian: "grădină" },
+        { english: "orange (colour)", romanian: "portocaliu" },
+        { english: "purple", romanian: "violet" },
+        { english: "new (masculine)", romanian: "nou" },
+        { english: "old (of things)", romanian: "vechi" },
+        { english: "cup", romanian: "ceașcă" },
+        { english: "glass (for drinking)", romanian: "pahar" },
+        { english: "mirror", romanian: "oglindă" },
+        { english: "pillow", romanian: "pernă" },
+        { english: "cake", romanian: "prăjitură" }
+      ],
+      medium: [
+        { english: "husband", romanian: "soț" },
+        { english: "wife", romanian: "soție" },
+        { english: "grandfather", romanian: "bunic" },
+        { english: "grandmother", romanian: "bunică" },
+        { english: "warm", romanian: "cald" },
+        { english: "cold", romanian: "rece" },
+        { english: "cloudy", romanian: "înnorat" },
+        { english: "wind", romanian: "vânt" },
+        { english: "windy", romanian: "vântos" },
+        { english: "chilly", romanian: "răcoros" },
+        { english: "cool", romanian: "răcoros" },
+        { english: "storm", romanian: "furtună" },
+        { english: "fog", romanian: "ceață" },
+        { english: "degrees", romanian: "grade" },
+        { english: "salad", romanian: "salată" },
+        { english: "beer", romanian: "bere" },
+        { english: "wine", romanian: "vin" },
+        { english: "dessert", romanian: "desert" },
+        { english: "cheese", romanian: "brânză" },
+        { english: "store", romanian: "magazin" },
+        { english: "price", romanian: "preț" },
+        { english: "ticket", romanian: "bilet" },
+        { english: "receipt", romanian: "chitanță" },
+        { english: "discount", romanian: "reducere" },
+        { english: "menu", romanian: "meniu" },
+        { english: "clock", romanian: "ceas" },
+        { english: "backpack", romanian: "rucsac" },
+        { english: "planner", romanian: "agendă" },
+        { english: "schoolbag", romanian: "ghiozdan" },
+        { english: "jacket", romanian: "geacă" },
+        { english: "bag", romanian: "geantă" },
+        { english: "boots", romanian: "ghete" },
+        { english: "glasses", romanian: "ochelari" },
+        { english: "socks", romanian: "ciorapi" },
+        { english: "T-shirt", romanian: "tricou" },
+        { english: "trousers", romanian: "pantaloni" },
+        { english: "dress", romanian: "rochie" },
+        { english: "grey", romanian: "gri" },
+        { english: "brown", romanian: "maro" },
+        { english: "pink", romanian: "roz" },
+        { english: "next to", romanian: "lângă" },
+        { english: "under", romanian: "sub" },
+        { english: "above", romanian: "deasupra" },
+        { english: "here", romanian: "aici" },
+        { english: "there", romanian: "acolo" },
+        { english: "big", romanian: "mare" },
+        { english: "small (masculine)", romanian: "mic" },
+        { english: "good (masculine)", romanian: "bun" },
+        { english: "beautiful (masculine)", romanian: "frumos" },
+        { english: "tall (masculine)", romanian: "înalt" },
+        { english: "happy (masculine)", romanian: "fericit" },
+        { english: "man", romanian: "bărbat" },
+        { english: "woman", romanian: "femeie" },
+        { english: "parents", romanian: "părinți" },
+        { english: "city", romanian: "oraș" },
+        { english: "park", romanian: "parc" },
+        { english: "fruit", romanian: "fruct" },
+        { english: "chocolate", romanian: "ciocolată" },
+        { english: "guitar", romanian: "chitară" },
+        { english: "train station", romanian: "gară" },
+        { english: "jam", romanian: "gem" },
+        { english: "mouth", romanian: "gură" },
+        { english: "eye", romanian: "ochi" },
+        { english: "eleven", romanian: "unsprezece" },
+        { english: "twelve", romanian: "doisprezece" },
+        { english: "twenty", romanian: "douăzeci" },
+        { english: "thirty", romanian: "treizeci" },
+        { english: "week", romanian: "săptămână" },
+        { english: "year", romanian: "an" },
+        { english: "day", romanian: "zi" },
+        { english: "mountain", romanian: "munte" },
+        { english: "bear", romanian: "urs" },
+        { english: "castle", romanian: "castel" },
+        { english: "church", romanian: "biserică" },
+        { english: "river", romanian: "râu" },
+        { english: "what", romanian: "ce" },
+        { english: "and", romanian: "și" },
+        { english: "but", romanian: "dar" },
+        { english: "very", romanian: "foarte" },
+        { english: "thank you", romanian: "mulțumesc" },
+        { english: "please (informal)", romanian: "te rog" },
+        { english: "good morning", romanian: "bună dimineața" },
+        { english: "good day", romanian: "bună ziua" },
+        { english: "exactly (time)", romanian: "fix" },
+        // --- cuvinte din celelalte jocuri (Jocuri pentru Română, camere de evadare) ---
+        { english: "room", romanian: "cameră" },
+        { english: "living room", romanian: "sufragerie" },
+        { english: "hallway", romanian: "hol" },
+        { english: "wardrobe", romanian: "dulap" },
+        { english: "rug", romanian: "covor" },
+        { english: "stairs", romanian: "scară" },
+        { english: "padlock", romanian: "lacăt" },
+        { english: "scissors", romanian: "foarfece" },
+        { english: "jar", romanian: "borcan" },
+        { english: "tray", romanian: "tavă" },
+        { english: "wood", romanian: "lemn" },
+        { english: "sack", romanian: "sac" },
+        { english: "keyboard", romanian: "tastatură" },
+        { english: "password", romanian: "parolă" },
+        { english: "code", romanian: "cod" },
+        { english: "number", romanian: "număr" },
+        { english: "word", romanian: "cuvânt" },
+        { english: "sentence", romanian: "propoziție" },
+        { english: "riddle", romanian: "ghicitoare" },
+        { english: "mission", romanian: "misiune" },
+        { english: "escape", romanian: "evadare" },
+        { english: "promise", romanian: "promisiune" },
+        { english: "habit", romanian: "obicei" },
+        { english: "road", romanian: "drum" },
+        { english: "exit", romanian: "ieșire" },
+        { english: "entrance", romanian: "intrare" },
+        { english: "palace", romanian: "palat" },
+        { english: "empire", romanian: "imperiu" },
+        { english: "bush", romanian: "tufiș" },
+        { english: "sunset", romanian: "apus" },
+        { english: "voice", romanian: "voce" },
+        { english: "person", romanian: "om" },
+        { english: "lady", romanian: "doamnă" },
+        { english: "cook / chef", romanian: "bucătar" },
+        { english: "gardener", romanian: "grădinar" },
+        { english: "employee", romanian: "angajat" },
+        { english: "customer", romanian: "client" },
+        { english: "cashier (woman)", romanian: "casieră" },
+        { english: "saleswoman", romanian: "vânzătoare" },
+        { english: "guard (person)", romanian: "paznic" },
+        { english: "shopping cart", romanian: "cărucior" },
+        { english: "aisle (in a shop)", romanian: "raion" },
+        { english: "receipt (till slip)", romanian: "bon" },
+        { english: "price tag / label", romanian: "etichetă" },
+        { english: "poster", romanian: "afiș" },
+        { english: "wig", romanian: "perucă" },
+        { english: "lipstick", romanian: "ruj" },
+        { english: "suit / costume", romanian: "costum" },
+        { english: "mannequin", romanian: "manechin" },
+        { english: "old (of a person)", romanian: "bătrân" },
+        { english: "long (masculine)", romanian: "lung" },
+        { english: "full (masculine)", romanian: "plin" },
+        { english: "open (masculine)", romanian: "deschis" },
+        { english: "correct", romanian: "corect" },
+        { english: "true", romanian: "adevărat" },
+        { english: "brave (masculine)", romanian: "curajos" },
+        { english: "polite (masculine)", romanian: "politicos" },
+        { english: "proud (masculine)", romanian: "mândru" },
+        { english: "bored (masculine)", romanian: "plictisit" },
+        { english: "asleep (masculine)", romanian: "adormit" },
+        { english: "delighted (masculine)", romanian: "încântat" },
+        { english: "slow / slowly", romanian: "încet" },
+        { english: "first (masculine)", romanian: "prim" },
+        { english: "last (masculine)", romanian: "ultim" },
+        { english: "stuck / blocked", romanian: "blocat" },
+        { english: "automatic", romanian: "automat" }
+      ],
+      hard: [
+        { english: "clear sky", romanian: "senin" },
+        { english: "humid", romanian: "umed" },
+        { english: "humidity", romanian: "umiditate" },
+        { english: "temperature", romanian: "temperatură" },
+        { english: "sunny", romanian: "însorit" },
+        { english: "lightning", romanian: "fulger" },
+        { english: "thunder", romanian: "tunet" },
+        { english: "rainbow", romanian: "curcubeu" },
+        { english: "to snow", romanian: "a ninge" },
+        { english: "to rain", romanian: "a ploua" },
+        { english: "half", romanian: "jumătate" },
+        { english: "quarter", romanian: "sfert" },
+        { english: "a little", romanian: "puțin" },
+        { english: "a lot", romanian: "mult" },
+        { english: "how much does it cost", romanian: "cât costă" },
+        { english: "free of charge", romanian: "gratuit" },
+        { english: "expensive", romanian: "scump" },
+        { english: "cheap", romanian: "ieftin" },
+        { english: "change", romanian: "rest" },
+        { english: "to leave", romanian: "a pleca" },
+        { english: "to go out", romanian: "a ieși" },
+        { english: "to work", romanian: "a lucra" },
+        { english: "to see", romanian: "a vedea" },
+        { english: "to go", romanian: "a merge" },
+        { english: "to sleep", romanian: "a dormi" },
+        { english: "to drink", romanian: "a bea" },
+        { english: "to read", romanian: "a citi" },
+        { english: "to write", romanian: "a scrie" },
+        { english: "to help", romanian: "a ajuta" },
+        { english: "to buy", romanian: "a cumpăra" },
+        { english: "to wear", romanian: "a purta" },
+        { english: "to guess", romanian: "a ghici" },
+        { english: "to cost", romanian: "a costa" },
+        { english: "to learn", romanian: "a învăța" },
+        { english: "to understand", romanian: "a înțelege" },
+        { english: "to want", romanian: "a vrea" },
+        { english: "to be able to", romanian: "a putea" },
+        { english: "to have to / must", romanian: "a trebui" },
+        { english: "to eat", romanian: "a mânca" },
+        { english: "to come", romanian: "a veni" },
+        { english: "to finish", romanian: "a termina" },
+        { english: "quarter past", romanian: "și un sfert" },
+        { english: "half past", romanian: "și jumătate" },
+        { english: "quarter to", romanian: "fără un sfert" },
+        { english: "quarter past seven", romanian: "șapte și un sfert" },
+        { english: "half past three", romanian: "trei și jumătate" },
+        { english: "quarter to eight", romanian: "opt fără un sfert" },
+        { english: "twenty lei", romanian: "douăzeci de lei" },
+        { english: "forty", romanian: "patruzeci" },
+        { english: "sixty", romanian: "șaizeci" },
+        { english: "thirty-two", romanian: "treizeci și doi" },
+        { english: "one hundred", romanian: "o sută" },
+        { english: "two hundred", romanian: "două sute" },
+        { english: "one thousand", romanian: "o mie" },
+        { english: "what time is it", romanian: "cât e ceasul" },
+        { english: "why", romanian: "de ce" },
+        { english: "never", romanian: "niciodată" },
+        { english: "nobody", romanian: "nimeni" },
+        { english: "nothing", romanian: "nimic" },
+        { english: "always", romanian: "mereu" },
+        { english: "tomorrow", romanian: "mâine" },
+        { english: "yesterday", romanian: "ieri" },
+        { english: "late (time)", romanian: "târziu" },
+        { english: "until", romanian: "până" },
+        { english: "together", romanian: "împreună" },
+        { english: "without", romanian: "fără" },
+        { english: "thanks to", romanian: "datorită" },
+        { english: "the same (masculine)", romanian: "același" },
+        { english: "I see him", romanian: "îl văd" },
+        { english: "I see her", romanian: "o văd" },
+        { english: "I wake up", romanian: "mă trezesc" },
+        { english: "I want to go", romanian: "vreau să merg" },
+        { english: "I have to leave", romanian: "trebuie să plec" },
+        { english: "I worked", romanian: "am lucrat" },
+        { english: "I used to work", romanian: "lucram" },
+        { english: "I would like a coffee (use vrea)", romanian: "aș vrea o cafea" },
+        { english: "my book", romanian: "cartea mea" },
+        { english: "the girl's book", romanian: "cartea fetei" },
+        { english: "the boy's house", romanian: "casa băiatului" },
+        { english: "more expensive (feminine)", romanian: "mai scumpă" },
+        { english: "the best (masculine)", romanian: "cel mai bun" },
+        { english: "just as good (masculine)", romanian: "la fel de bun" },
+        { english: "cornmeal polenta", romanian: "mămăligă" },
+        { english: "sweet bread (Easter/Christmas)", romanian: "cozonac" },
+        { english: "tripe soup", romanian: "ciorbă de burtă" },
+        { english: "stuffed cabbage rolls", romanian: "sarmale" },
+        { english: "eggplants", romanian: "vinete" },
+        { english: "sour cream", romanian: "smântană" },
+        { english: "Black Sea", romanian: "Marea Neagră" },
+        { english: "the Danube", romanian: "Dunărea" },
+        { english: "peak", romanian: "vârf" },
+        // --- cuvinte din celelalte jocuri (Jocuri pentru Română, camere de evadare) ---
+        { english: "at home", romanian: "acasă" },
+        { english: "now", romanian: "acum" },
+        { english: "then / afterwards", romanian: "apoi" },
+        { english: "so / that's why", romanian: "așa că" },
+        { english: "in order to", romanian: "ca să" },
+        { english: "something", romanian: "ceva" },
+        { english: "someone", romanian: "cineva" },
+        { english: "if", romanian: "dacă" },
+        { english: "far", romanian: "departe" },
+        { english: "only / just", romanian: "doar" },
+        { english: "ready / done", romanian: "gata" },
+        { english: "free (no cost, informal)", romanian: "gratis" },
+        { english: "in front of", romanian: "în fața" },
+        { english: "behind", romanian: "în spatele" },
+        { english: "before / ahead", romanian: "înainte" },
+        { english: "back / backwards", romanian: "înapoi" },
+        { english: "still / yet", romanian: "încă" },
+        { english: "for", romanian: "pentru" },
+        { english: "because", romanian: "pentru că" },
+        { english: "over / across", romanian: "peste" },
+        { english: "everywhere", romanian: "peste tot" },
+        { english: "fast / quickly", romanian: "repede" },
+        { english: "toward", romanian: "spre" },
+        { english: "to show", romanian: "a arăta" },
+        { english: "to hide", romanian: "a ascunde" },
+        { english: "to land", romanian: "a ateriza" },
+        { english: "to block", romanian: "a bloca" },
+        { english: "to sing", romanian: "a cânta" },
+        { english: "to look for", romanian: "a căuta" },
+        { english: "to ask for", romanian: "a cere" },
+        { english: "to open", romanian: "a deschide" },
+        { english: "to describe", romanian: "a descrie" },
+        { english: "to carry / take somewhere", romanian: "a duce" },
+        { english: "to escape", romanian: "a evada" },
+        { english: "to do / to make", romanian: "a face" },
+        { english: "to run away", romanian: "a fugi" },
+        { english: "to find", romanian: "a găsi" },
+        { english: "to try", romanian: "a încerca" },
+        { english: "to ask (a question)", romanian: "a întreba" },
+        { english: "to love", romanian: "a iubi" },
+        { english: "to let / leave behind", romanian: "a lăsa" },
+        { english: "to stick / glue", romanian: "a lipi" },
+        { english: "to take", romanian: "a lua" },
+        { english: "to notice", romanian: "a observa" },
+        { english: "to patrol", romanian: "a patrula" },
+        { english: "to stay / remain", romanian: "a rămâne" },
+        { english: "to jump", romanian: "a sări" },
+        { english: "to snore", romanian: "a sforăi" },
+        { english: "to whisper", romanian: "a șopti" },
+        { english: "to say / tell", romanian: "a spune" },
+        { english: "to know", romanian: "a ști" },
+        { english: "to shine", romanian: "a străluci" },
+        { english: "to shout", romanian: "a striga" },
+        { english: "to wake up", romanian: "a se trezi" },
+        { english: "to follow / watch", romanian: "a urmări" },
+        { english: "to speak", romanian: "a vorbi" },
+        { english: "to smile", romanian: "a zâmbi" },
+        { english: "to scratch", romanian: "a zgâria" },
+        { english: "checkout / cash register", romanian: "casă de marcat" },
+        { english: "cheeses (in a shop)", romanian: "brânzeturi" },
+        { english: "surveillance", romanian: "supraveghere" },
+        { english: "cloakroom", romanian: "garderobă" },
+        { english: "railing", romanian: "balustradă" },
+        { english: "end (of something)", romanian: "capăt" },
+        { english: "the back (of something)", romanian: "spate" }
+      ]
+    };
+
+    const bosses = [
+      { name: "Tiffairy", icon: "🧚‍♂️", hp: 100 },
+      { name: "Shine bright iubimond", icon: "💎", hp: 160 },
+      { name: "placeholder", icon: "🐉", hp: 240 }
+    ];
+
+    let player = {
+      level: 1,
+      xp: 0,
+      xpToNext: 100,
+      streak: 0,
+      maxHp: 100,
+      hp: 100
+    };
+
+    let currentBossIndex = 0;
+    let currentBossMaxHp = bosses[0].hp;
+    let currentBossHp = bosses[0].hp;
+    let currentWord = null;
+
+    let catcherInterval = null;
+    let currentCatcherTarget = null;
+    let currentMode = 'boss';
+
+    let isWaitingForCorrection = false;
+    let recentWords = [];
+    const maxRecentMemory = 12;
+
+    function getVocabularyPool() {
+      if (player.level >= 5) return vocabularyDatabase.hard;
+      if (player.level >= 3) return vocabularyDatabase.medium;
+      return vocabularyDatabase.easy;
+    }
+
+    function getUniqueRandomWord(pool) {
+      let availableWords = pool.filter(w => !recentWords.includes(w.english));
+      if (availableWords.length === 0) {
+        recentWords = [];
+        availableWords = pool;
+      }
+      const selectedWord = availableWords[Math.floor(Math.random() * availableWords.length)];
+      recentWords.push(selectedWord.english);
+      if (recentWords.length > maxRecentMemory) {
+        recentWords.shift();
+      }
+      return selectedWord;
+    }
+
+    function addXP(amount) {
+      player.xp += amount;
+      showFeedback(`+${amount} XP`, 'correct', window.innerWidth / 2 - 30, window.innerHeight / 2);
+
+      if (player.xp >= player.xpToNext) {
+        player.level++;
+        player.xp -= player.xpToNext;
+        player.xpToNext = Math.floor(player.xpToNext * 1.4);
+        
+        player.maxHp += 20; 
+        player.hp = player.maxHp; 
+
+        showFeedback(`LEVEL UP! Max HP +20`, 'correct', window.innerWidth / 2 - 90, window.innerHeight / 2 - 40);
+      }
+      updateUI();
+    }
+
+    function takePlayerDamage(amount) {
+      player.streak = 0;
+      player.hp -= amount;
+      flashDamageOverlay();
+
+      if (player.hp <= 0) {
+        player.hp = 0;
+        updateUI();
+        clearInterval(catcherInterval);
+        setTimeout(() => {
+          document.getElementById('game-over-modal').classList.remove('hidden');
+        }, 300);
+      } else {
+        updateUI();
+      }
+    }
+
+    function updateUI() {
+      document.getElementById('level-display').innerText = player.level;
+      document.getElementById('xp-display').innerText = `${player.xp} / ${player.xpToNext}`;
+      document.getElementById('streak-display').innerText = player.streak;
+      
+      const xpFillPct = (player.xp / player.xpToNext) * 100;
+      document.getElementById('xp-fill').style.width = `${xpFillPct}%`;
+
+      const playerHpPct = Math.max(0, (player.hp / player.maxHp) * 100);
+      document.getElementById('player-hp-fill').style.width = `${playerHpPct}%`;
+      document.getElementById('player-hp-text').innerText = `${player.hp} / ${player.maxHp} HP`;
+
+      const bossHpPct = Math.max(0, (currentBossHp / currentBossMaxHp) * 100);
+      document.getElementById('boss-hp-fill').style.width = `${bossHpPct}%`;
+      document.getElementById('boss-hp-text').innerText = `${currentBossHp} / ${currentBossMaxHp} HP`;
+    }
+
+    
+    function loadBoss() {
+      const boss = bosses[currentBossIndex % bosses.length];
+      document.getElementById('boss-name').innerText = boss.name;
+      document.getElementById('boss-avatar').innerText = boss.icon;
+      currentBossMaxHp = boss.hp + (player.level * 20);
+      currentBossHp = currentBossMaxHp;
+      isWaitingForCorrection = false;
+      document.getElementById('boss-prompt-label').innerText = "Translate this word to Romanian:";
+      nextBossWord();
+      updateUI();
+    }
+
+    function nextBossWord() {
+      isWaitingForCorrection = false;
+      document.getElementById('boss-prompt-label').innerText = "Translate this word to Romanian:";
+      const pool = getVocabularyPool();
+      currentWord = getUniqueRandomWord(pool);
+      document.getElementById('boss-prompt').innerText = currentWord.english;
+      document.getElementById('boss-input').value = '';
+    }
+
+    function checkBossAnswer() {
+      const input = document.getElementById('boss-input').value.trim().toLowerCase();
+      const target = currentWord.romanian.toLowerCase();
+
+      if (isWaitingForCorrection) {
+        if (input === target) {
+          isWaitingForCorrection = false;
+          showFeedback('Correct!', 'correct', window.innerWidth / 2 - 30, window.innerHeight / 2 - 50);
+          nextBossWord();
+        } else {
+          showFeedback('Still incorrect, try again!', 'wrong', window.innerWidth / 2 - 70, window.innerHeight / 2 - 50);
+          document.getElementById('boss-input').value = '';
+        }
+        return;
+      }
+
+      if (input === target) {
+        player.streak++;
+        const dmg = 35 + (player.streak * 5);
+        currentBossHp -= dmg;
+        showFeedback(`-${dmg} HP!`, 'correct', window.innerWidth / 2 - 30, window.innerHeight / 2 - 50);
+
+        if (currentBossHp <= 0) {
+          addXP(60);
+          currentBossIndex++;
+          setTimeout(loadBoss, 600);
+        } else {
+          addXP(15);
+          nextBossWord();
+        }
+      } else {
+        takePlayerDamage(20);
+        isWaitingForCorrection = true;
+        document.getElementById('boss-prompt-label').innerText = `Wrong! Correct answer: "${currentWord.romanian}". Type it:`;
+        document.getElementById('boss-input').value = '';
+        showFeedback(`-20 HP!`, 'wrong', window.innerWidth / 2 - 40, window.innerHeight / 2 - 50);
+      }
+      updateUI();
+    }
+
+    
+    function startCatcherGame() {
+      const area = document.getElementById('catcher-area');
+      area.querySelectorAll('.falling-item').forEach(e => e.remove());
+
+      const pool = getVocabularyPool();
+      currentCatcherTarget = getUniqueRandomWord(pool);
+      document.getElementById('catcher-prompt').innerText = currentCatcherTarget.english;
+
+      const choices = [currentCatcherTarget];
+      while (choices.length < 3) {
+        let rand = pool[Math.floor(Math.random() * pool.length)];
+        if (!choices.includes(rand)) choices.push(rand);
+      }
+      choices.sort(() => Math.random() - 0.5);
+
+      choices.forEach((item, idx) => {
+        const el = document.createElement('div');
+        el.className = 'falling-item';
+        el.innerText = item.romanian;
+        // pe ecrane înguste: 3 coloane egale, ca să nu iasă cuvintele din ecran
+        if (area.clientWidth < 600) {
+          el.style.left = `${2 + idx * 33}%`;
+        } else {
+          el.style.left = `${12 + idx * 30}%`;
+        }
+        el.style.top = '65px';
+
+        el.onclick = () => {
+          if (item.romanian === currentCatcherTarget.romanian) {
+            player.streak++;
+            addXP(20);
+            showFeedback('Caught!', 'correct', el.offsetLeft + 20, el.offsetTop + 80);
+          } else {
+            takePlayerDamage(15);
+            showFeedback('-15 HP!', 'wrong', el.offsetLeft + 20, el.offsetTop + 80);
+          }
+          clearInterval(catcherInterval);
+          if (player.hp > 0) startCatcherGame();
+        };
+
+        area.appendChild(el);
+      });
+
+      let topPos = 65;
+      const fallSpeed = 2 + (player.level * 0.35);
+
+      clearInterval(catcherInterval);
+      catcherInterval = setInterval(() => {
+        topPos += fallSpeed;
+        const items = area.querySelectorAll('.falling-item');
+        items.forEach(el => el.style.top = `${topPos}px`);
+
+        // cât de jos pot cădea: depinde de înălțimea zonei de joc (mai mică pe telefon)
+        if (topPos > area.clientHeight - 70) {
+          clearInterval(catcherInterval);
+          takePlayerDamage(15);
+          showFeedback('Missed! -15 HP', 'wrong', window.innerWidth / 2 - 60, window.innerHeight / 2);
+          if (player.hp > 0) startCatcherGame();
+        }
+      }, 35);
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      clearInterval(catcherInterval);
+
+      document.getElementById('mode-boss-btn').classList.remove('active');
+      document.getElementById('mode-catcher-btn').classList.remove('active');
+
+      if (mode === 'boss') {
+        document.getElementById('mode-boss-btn').classList.add('active');
+        document.getElementById('boss-game').classList.remove('hidden');
+        document.getElementById('catcher-game').classList.add('hidden');
+        document.getElementById('boss-hud-card').classList.remove('hidden');
+        loadBoss();
+      } else {
+        document.getElementById('mode-catcher-btn').classList.add('active');
+        document.getElementById('boss-game').classList.add('hidden');
+        document.getElementById('catcher-game').classList.remove('hidden');
+        document.getElementById('boss-hud-card').classList.add('hidden');
+        startCatcherGame();
+      }
+    }
+
+    function flashDamageOverlay() {
+      const overlay = document.getElementById('damage-overlay');
+      overlay.style.opacity = '1';
+      setTimeout(() => { overlay.style.opacity = '0'; }, 200);
+    }
+
+    function addChar(char) {
+      const input = document.getElementById('boss-input');
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      const val = input.value;
+      input.value = val.substring(0, start) + char + val.substring(end);
+      input.selectionStart = input.selectionEnd = start + char.length;
+      input.focus();
+    }
+
+    function resetGame() {
+      player = { level: 1, xp: 0, xpToNext: 100, streak: 0, maxHp: 100, hp: 100 };
+      currentBossIndex = 0;
+      recentWords = [];
+      document.getElementById('game-over-modal').classList.add('hidden');
+      switchMode(currentMode);
+    }
+
+    document.getElementById('boss-input').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        checkBossAnswer();
+      }
+    });
+
+    function showFeedback(text, type, x, y) {
+      const fb = document.createElement('div');
+      fb.className = `feedback ${type}`;
+      fb.innerText = text;
+      fb.style.left = `${x}px`;
+      fb.style.top = `${y}px`;
+      document.body.appendChild(fb);
+      setTimeout(() => fb.remove(), 800);
+    }
+
+    
+    loadBoss();
+  </script>
+</body>
+</html>
