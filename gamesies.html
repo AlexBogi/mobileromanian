@@ -7225,6 +7225,16 @@
       { name: "Evadare", start: 15 },
     ];
 
+    // Alte pagini din același repo, arătate ca jocuri în secțiunea „Bonus”.
+    const EXTRA_PAGES = [
+      {
+        title: "RoQuest",
+        file: "wordtyping.html",
+        description: "Boss battles and falling words: type the Romanian word to attack, or catch the right one before it falls. Three levels.",
+        chip: "2 modes · 420+ words",
+      },
+    ];
+
     // Ce secțiuni sunt deschise (salvat în rj_hub_open).
     // Prima dată: pe telefon toate sunt închise, pe calculator toate sunt deschise.
     function loadOpenSections() {
@@ -7271,6 +7281,21 @@
           `<span class="sec-arrow">&#9660;</span></button>` +
           `<div class="sec-games${open ? " open" : ""}">${tilesHtml}</div>`;
       });
+
+      // secțiunea „Bonus”: legături spre alte pagini (se deschid în aceeași filă)
+      let bonusOpen = isSectionOpen("Bonus");
+      let bonusTiles = "";
+      EXTRA_PAGES.forEach(function (page) {
+        let content = `<h3>${page.title}</h3><p>${page.description}</p><span class="chip">${page.chip}</span>`;
+        bonusTiles += `<button class="tile" data-href="${page.file}" type="button">${makeWindow(page.file, content)}</button>`;
+      });
+      html +=
+        `<button class="sec sec-btn${bonusOpen ? " open" : ""}" type="button" data-sec="Bonus" aria-expanded="${bonusOpen}">` +
+        `<span class="sec-main"><span class="sec-name">Bonus</span>` +
+        `<small class="sec-list">${escapeHtml(EXTRA_PAGES.map(function (page) { return page.title; }).join(" · "))}</small></span>` +
+        `<span class="sec-n">${EXTRA_PAGES.length} ${EXTRA_PAGES.length === 1 ? "joc" : "jocuri"}</span>` +
+        `<span class="sec-arrow">&#9660;</span></button>` +
+        `<div class="sec-games${bonusOpen ? " open" : ""}">${bonusTiles}</div>`;
       html += "</div>";
       view.innerHTML = html;
 
@@ -7288,7 +7313,11 @@
       let tiles = view.querySelectorAll(".tile");
       tiles.forEach(function (tile) {
         tile.onclick = function () {
-          openGame(tile.getAttribute("data-g"));
+          if (tile.getAttribute("data-href")) {
+            window.location.href = tile.getAttribute("data-href");
+          } else {
+            openGame(tile.getAttribute("data-g"));
+          }
         };
       });
     }
